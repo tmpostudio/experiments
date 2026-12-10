@@ -1,0 +1,234 @@
+/* Homepage experiments. Loaded after home-site.css, so rules here win. */
+
+/* ---------- Light blue glow peeking out behind the product cards ----------
+   A heavily blurred oval sits behind the right side of the card grid, so a soft light blue
+   shows around the cards' edges and in the gaps between them. The hero still fades to white
+   above the logo strip as before.
+   Knobs: size (width/height), placement (right/top, relative to the #products box, whose
+   inner edge lines up with the cards), colour stops, and the blur amount. */
+.l-products {
+  position: relative;
+}
+.l-products::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 2400px;
+  height: 1700px;
+  right: -1000px; /* centre ~200px inside the cards' right edge; the far side reaches past their left edge */
+  top: 80px; /* centre sits low in the first row of cards, leaving white above the headline */
+  /* same colour the hero gradient settles on: --k-blue-light (#e0f9ff) */
+  background: radial-gradient(
+    closest-side in oklab,
+    var(--k-blue-light) 0%,
+    var(--k-blue-light) 34%,
+    color-mix(in oklab, var(--k-blue-light) 70%, #fff0) 55%,
+    color-mix(in oklab, var(--k-blue-light) 35%, #fff0) 75%,
+    color-mix(in oklab, var(--k-blue-light) 10%, #fff0) 90%,
+    #fff0 100%
+  );
+  filter: blur(80px);
+  /* fade the oval's lower edge so nothing spills below the cards into the commodity heading */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, #0000 92%);
+  mask-image: linear-gradient(to bottom, #000 55%, #0000 92%);
+}
+
+/* ---------- Credit solutions as stacking cards (#credit-stack) ----------
+   Experiment, right below the original Credit solutions. The title pins under the nav; each card
+   sticks under it, and as the next card slides up over it the card beneath zooms out and fades a
+   little (credit-stack.js writes --cstack-depth: 0 = on top, 1 = fully covered by the next card).
+   Knobs: --cstack-nav (gap under the floating nav), --cstack-gap (title to cards), --cstack-travel
+   (scroll between cards), ZOOM / VEIL in credit-stack.js. */
+.l-cstack {
+  --cstack-nav: 96px;
+  --cstack-gap: 32px;
+  --cstack-travel: 28vh;
+  --cstack-hold: 16vh; /* how long the last card rests before the whole stack scrolls away */
+  --cstack-stick: calc(var(--cstack-nav) + var(--cstack-head-h, 0px) + var(--cstack-gap));
+}
+.l-cstack__pin { display: flow-root; } /* keeps the list's negative bottom margin inside, so the title releases with the last card */
+.l-cstack__head { margin-bottom: var(--cstack-gap); }
+.l-cstack__list { list-style: none; margin: 0; padding: 0; }
+.l-cstack__hold { display: none; }
+
+.l-cstack__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cstack-media-w, 56%);
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--l-radius-xl);
+  background: var(--l-surface);
+  box-shadow: var(--l-shadow-card);
+}
+.l-cstack__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(20px, 2.6vw, 36px);
+}
+.l-cstack__title {
+  margin: 0;
+  max-width: 12em;
+  font-size: var(--l-subtitle-size);
+  font-weight: 400;
+  line-height: var(--l-subtitle-leading);
+  letter-spacing: var(--l-subtitle-tracking);
+  text-wrap: balance;
+}
+.l-cstack__text {
+  margin: 16px 0 0;
+  max-width: 30em;
+  font-size: var(--l-body-size);
+  line-height: var(--l-body-leading);
+  letter-spacing: var(--l-body-tracking);
+  color: var(--l-hublist-text, #4f5153);
+  text-wrap: pretty;
+}
+.l-cstack__link { margin: auto 0 0; padding-top: 28px; }
+.l-cstack__media { min-width: 0; }
+.l-cstack__media .l-solplate__frame { border-radius: var(--l-radius-md); }
+.l-cstack__foot { margin-top: 48px; }
+
+/* Pinned behaviour: wide and tall enough screens only */
+@media (min-width: 900px) and (min-height: 640px) {
+  /* The plate keeps its own proportions, so cap its width so a whole card fits under the title.
+     Never below 520px: under that the scene switches to its taller phone layout. */
+  .l-cstack__card { --cstack-media-w: clamp(520px, calc((100vh - var(--cstack-stick) - 40px) * 640 / 520), 56%); }
+  .l-cstack__head { position: sticky; top: var(--cstack-nav); z-index: 2; }
+  /* The scroll between cards is padding on top of each later card (not margin below the earlier one),
+     so every card stays stuck until the end and the whole stack leaves together, title included:
+     the pin ends one card-height before the list does (the stuck last card rides down over the hold). */
+  .l-cstack__list { margin-bottom: calc(-1 * var(--cstack-card-h, 0px)); }
+  .l-cstack__foot { margin-top: calc(var(--cstack-card-h, 0px) + 48px); }
+  .l-cstack__item { position: sticky; top: var(--cstack-stick); }
+  .l-cstack__item + .l-cstack__item { padding-top: var(--cstack-travel); top: calc(var(--cstack-stick) - var(--cstack-travel)); }
+  .l-cstack__hold { display: block; height: var(--cstack-hold); }
+  .l-cstack__card {
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--cstack-zoom, 0.06) * min(var(--cstack-depth, 0), 2)));
+  }
+  .l-cstack__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+    background: var(--bg);
+    opacity: calc(var(--cstack-veil, 0.35) * min(var(--cstack-depth, 0), 1));
+    pointer-events: none;
+  }
+}
+/* Shorter screens: only the cards pin; the title scrolls away so a whole card still fits */
+@media (min-width: 900px) and (min-height: 640px) and (max-height: 819px) {
+  .l-cstack { --cstack-stick: calc(var(--cstack-nav) + 8px); }
+  .l-cstack__head { position: static; }
+}
+@media (width <= 899px) {
+  .l-cstack__card { grid-template-columns: minmax(0, 1fr); }
+  .l-cstack__copy { padding: 16px 12px 20px; }
+  .l-cstack__item + .l-cstack__item { margin-top: 16px; }
+}
+
+/* ---------- Split section head (experiment, credit stack first): title left; paragraph and CTA right ---------- */
+.l-cstack__head--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  column-gap: 48px;
+  align-items: start;
+  text-align: left;
+}
+.l-cstack__head--split .l-pkhead__title { max-width: 14em; padding-right: 0; }
+.l-cstack__head--split .l-pkhead__tagline { margin: 0; max-width: 28em; }
+.l-cstack__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.l-cstack__foot:empty { margin-bottom: 0; }
+@media (width <= 899px) {
+  .l-cstack__head--split { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .l-cstack__actions { margin-top: 24px; }
+}
+
+/* ---------- Fall into black: Yield solutions -> Kamino ONE -> Partners -> Record (.l-darkfall) ----------
+   After the pen "3D image scroll reveal": one tall image of a blurred dome (light K blue, lake, black on white;
+   assets/home/darkfall-dome.webp, rendered from blurred ellipses with grain so it never bands) fills the width of a
+   band that is as tall as the image. It starts folded flat against its top edge and unfolds as the band travels
+   through the screen (darkfall.js sets --fold; it starts like the pen's rotateX(90 -> 0) but keeps moving to the end).
+   The image's top edge is pure white like the page and its bottom is pure black like everything below it, so there
+   are no edges. Behind the sheet is plain black. Kamino ONE, Partners and the top of Record carry on in black.
+   Knobs: band height (the image is 1000x1300), --darkfall-overlap, the image itself (scratchpad dome.mjs). */
+.l-darkfall {
+  --fold: 1;
+  position: relative;
+  height: max(130vw, 125vh);
+  margin-top: var(--l-hub-gap);
+  overflow: clip;
+}
+.l-darkfall__sheet,
+.l-darkfall__floor { position: absolute; left: 0; right: 0; }
+.l-darkfall__sheet {
+  z-index: 1;
+  top: 0;
+  height: 100%;
+  transform-origin: 50% 0;
+  transform: scaleY(var(--fold));
+  will-change: transform;
+  background:
+    linear-gradient(to bottom, #0000 88%, #000 100%),
+    url(../assets/home/darkfall-dome.webp) center / 100% 100% no-repeat;
+}
+/* Plain black behind the sheet, from a little above wherever the sheet currently ends */
+.l-darkfall__floor { top: calc(var(--fold) * 100% - 4px); bottom: 0; background: #000; }
+
+/* Kamino ONE overlaps the bottom of the band (which is black by then). Its top is see-through and turns solid
+   black over the overlap, so it can never show an edge. On-ink colours come from .l-on-ink/.dark in the markup. */
+.l-one-dark {
+  --darkfall-overlap: 35vh;
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--darkfall-overlap));
+  background: linear-gradient(to bottom, #0000 0, #000 var(--darkfall-overlap));
+  color: var(--l-fg);
+}
+.l-one-dark .l-pkhead__title,
+.l-partners-dark .l-pkhead__title { color: #fff; }
+.l-one-dark :is(.l-pkhead__grey, .l-pkhead__tagline),
+.l-partners-dark :is(.l-pkhead__grey, .l-pkhead__tagline) { color: #ffffffa3; }
+
+/* Partners ("Trusted by industry leaders") stays black and runs straight into Record, whose ink gradient starts black */
+.l-partners-dark {
+  background: #000;
+  color: var(--l-fg);
+  padding-bottom: var(--l-hub-gap);
+}
+.l-partners-dark .l-hubpartners__card { box-shadow: inset 0 0 0 1px #ffffff1f; }
+.l-partners-dark .l-hubpartners__tab img { filter: brightness(0) invert(1); opacity: .38; }
+.l-partners-dark .l-hubpartners__tab:hover img { opacity: .75; }
+.l-partners-dark .l-hubpartners__tab[aria-selected=true] img { opacity: 1; }
+.l-landpartners:has(> .l-partners-dark) + .l-record { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) { .l-darkfall { --fold: 1 !important; } }
+
+/* ---------- Lenis smooth scroll: lenis/dist/lenis.css 1.3.30, inlined ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical], .lenis [data-lenis-prevent-horizontal] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
+/* the site's own CSS smooth scrolling would fight Lenis */
+html.lenis { scroll-behavior: auto !important; }
+
+/* ---------- Track record art: three.js scenes per tab (record-three.js) ----------
+   The three.js canvas copies the 2D canvas's box and mask (same .l-recart class, position set inline).
+   Tabs with a three.js scene hide the 2D figure and show the scene (an instant switch, made while the art is faded
+   out: see below). */
+.l-recart--three { opacity: 0; }
+.l-recstage[data-three-on] .l-recart:not(.l-recart--three) { opacity: 0; }
+.l-recstage[data-three-on] .l-recart--three { opacity: var(--three-alpha, 1); } /* per scene, set by record-three.js */
+
+/* Tab changes: the art fades out shrinking a touch, swaps while invisible, then fades in growing back to full size
+   (closing.js sets data-art-out for the way out). Opacity on the art box, scale on the canvases (their own centres). */
+.l-recstage__art { transition: opacity .7s cubic-bezier(.22, 1, .36, 1); }
+.l-recstage .l-recart { transition: scale .9s cubic-bezier(.22, 1, .36, 1); }
+.l-recstage[data-art-out] .l-recstage__art { opacity: 0; transition: opacity .28s cubic-bezier(.4, 0, 1, 1); }
+.l-recstage[data-art-out] .l-recart { scale: .94; transition: scale .28s cubic-bezier(.4, 0, 1, 1); }
