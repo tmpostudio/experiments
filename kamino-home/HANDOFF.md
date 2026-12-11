@@ -1,6 +1,6 @@
 # Kamino site: design changes to apply
 
-**Status:** working draft, 10 Dec 2026. More may be added before it's final.
+**Status:** 10 Dec 2026.
 
 This file lists design changes made in a prototype of the Kamino site. Apply them to the production site. The prototype was built from the production site's compiled HTML and CSS, so the class names here (`l-pkhead`, `l-hubsec`, `l-iycomm`…) should match the production source. Where a change needs code, the files are in the `handoff/` folder next to this file.
 
@@ -16,7 +16,9 @@ Sizes are desktop (1440px wide) unless a phone size is given.
 ### 1.1 Titles are medium weight
 - **Every page title and section title is weight 500 (medium), at every screen width.** That means every `h1` and `h2` (not `.sr-only` ones) and the contact question (`.l-contact__q`).
 - **Any other text over 32px is also 500.** This covers big numbers and large card titles.
-- **Exception:** the MD Thermochrome signature mark (`.l-sign__mark`) keeps its own weight.
+- **Exceptions:**
+  - the MD Thermochrome signature mark (`.l-sign__mark`) keeps its own weight;
+  - the figures in the "Kamino in numbers" cards are regular (400), see 2.2.
 - **Leave smaller headings regular**, such as the 24px point titles and the 16px FAQ questions.
 - **How:** set this on the title styles and tokens directly. The prototype used a small script that tags text over 32px; it's only a stand-in for doing it in the type styles.
 
@@ -24,8 +26,8 @@ Sizes are desktop (1440px wide) unless a phone size is given.
 - **Section titles (`--l-title-size`):** 44px at every width. They were fluid: 30px on phones and about 42px at 1440.
 - **Homepage hero title (`--l-display-size`):** `clamp(44px, 3.6vw, 52px)`. Never smaller than 44px on phones (was 38px), and 52px on wide screens.
 - **Exceptions:**
-  - Kamino ONE title: 64px on desktop (see 2.6).
-  - Sign for Alpha title: 72px on desktop (see 2.10).
+  - Kamino ONE title: 64px on desktop (see 2.7).
+  - Sign for Alpha title: 72px on desktop (see 2.11).
 
 ### 1.3 The "2-column head"
 Most section heads now use one layout, called the 2-column head:
@@ -91,13 +93,13 @@ This replaces the old stats band. It used to have a hidden title and a plain ban
 
 **Section**
 - **Title:** "Kamino in numbers", a normal visible `h2` on the left margin, on one line.
-- **Spacing:** padding top is 1.5 × the section gap and padding bottom is 0.5 × the section gap. That's about 216px above the title and 240px below the cards at desktop, so it reads as its own section.
+- **Spacing:** padding top is 2 × the section gap and padding bottom is 1 × the section gap (`--l-hub-gap`, 144px at desktop). That's 288px of padding above the title and about 310px from the cards to the next section's title, so it reads as its own section.
 
 **Cards**
-- **Background:** `stat-card.svg`, 329 × 217px. It's the light-blue (`#BCDEEC`) card with punched-through dots, a soft inner shadow and a 22% white inner edge. Use it stretched to the card: `background: url(stat-card.svg) 0 0 / 100% 100% no-repeat`.
+- **Background:** `stat-card.svg`, 329 × 217px. It's the card shape from Figma, in river blue (`#BCDEEC`), with punched-through dots, a soft inner shadow and a 22% white inner edge. Use it stretched to the card: `background: url(stat-card.svg) 0 0 / 100% 100% no-repeat`.
 - **Size:** `width: min(329px, 78vw)`, `aspect-ratio: 329.369 / 216.661`, padding `20px 21px`.
 - **Label:** the existing mono label, black, top-left, max 20ch wide.
-- **Figure:** bottom-left, black, 64px on a 329px card, scaled with the card (`font-size: min(64px, 22.27cqw)` with `container-type: inline-size` on the card), `letter-spacing: -.03em`, `line-height: 1`.
+- **Figure:** bottom-left, black, **regular weight (400)**, an exception to the over-32px-is-medium rule. 64px on a 329px card, scaled with the card (`font-size: min(64px, 22.27cqw)` with `container-type: inline-size` on the card), `letter-spacing: -.03em`, `line-height: 1`.
 - **Stats:** the same four as before: Total value locked $1.3B, Loans originated $21B, Lending markets 52, Tokenized assets listed 110. The count-up animation is kept.
 
 **Slider behaviour** (in `stat-slider.js`)
@@ -129,19 +131,33 @@ This replaces the old stats band. It used to have a hidden title and a plain ban
 - **Before:** the eyebrow "Your onchain partner" with one long sentence below it that lit up word by word.
 - **Now:** a 2-column head, with no eyebrow and no buttons:
   - **Title:** "You don't need to build from scratch" with the grey part "to bring your business onchain."
+  - **Line breaks:** in this title the grey part runs straight on from the black, instead of starting a new line, and the whole title is balanced: `text-wrap: balance` on the `h2`, `display: inline` on its grey span. That gives three even lines at desktop: "You don't need to build / from scratch to bring / your business onchain." With the grey on its own line it broke into two short black lines over one long grey line.
   - **Paragraph:** "You need a trusted partner with proven, scalable infrastructure that can unlock new value for your business and your customers."
 
 ### 2.5 Credit solutions and Yield solutions
 These use the 2-column head and the 72px gap (section 1). No other changes in this pass.
 
-### 2.6 Kamino ONE: title and paragraph
+### 2.6 Kamino ONE: entrance from the gradient
+The white-to-black gradient band between Yield solutions and Kamino ONE (`.l-darkfall`) went on too long as plain black before Kamino ONE appeared. Kamino ONE now slides up sooner, so its title comes in while the gradient is still on screen.
+- **Overlap:** Kamino ONE's negative top margin is now 38.5% of the band's height, `calc(max(130vw, 125vh) * .385)`. That's 720px at 1440 × 900; it was `35vh` (315px). Tying it to the band (whose height is `max(130vw, 125vh)`) means the title lands on the same dark part of the gradient at every screen size. A fixed `80vh` put the white title over the light blue on phones.
+- **Fade:** the overlap and the fade are now separate values. Kamino ONE's top still fades from transparent to black over `35vh`, so the join stays soft:
+  ```css
+  .l-one-dark {
+    --darkfall-overlap: calc(max(130vw, 125vh) * .385);
+    --darkfall-fade: 35vh;
+    margin-top: calc(-1 * var(--darkfall-overlap));
+    background: linear-gradient(to bottom, #0000 0, #000 var(--darkfall-fade));
+  }
+  ```
+
+### 2.7 Kamino ONE: title and paragraph
 - **Title:** just **"Kamino ONE"**, set in capitals with `text-transform: uppercase`, so screen readers still read the name normally.
   - Size: **64px** from 900px up, and the 44px title size below that.
   - The grey part, "the engine for onchain swaps", is removed from the title.
 - **Paragraph:** now opens with that phrase: "Kamino ONE is the engine for onchain swaps. It finds the best price across 16 aggregators and more than 80 venues on Solana. Add the engine behind Kamino Swap to your product with one integration."
 - **Buttons:** same two as before ("Explore Kamino ONE", "Explore the docs"). On phones they stack full width.
 
-### 2.7 Kamino ONE: the window (desktop, 1100px and up)
+### 2.8 Kamino ONE: the window (desktop, 1100px and up)
 The swap scene and the closing note with its figures now share one big rounded panel. The figures are "$5B+ swapped on Kamino Swap" and "99.944% of quoted output delivered".
 
 **Markup:** wrap the scene (`.l-one__wide`), the phone list (`.l-one__list`) and the closing strip (`.l-one__close`) in one `<div class="l-one__window">`.
@@ -165,7 +181,7 @@ The swap scene and the closing note with its figures now share one big rounded p
 - **Final version:** the brand "dark angle" background, with the same three colours swapped in. In the prototype it's drawn by the kamino-backgrounds renderer. That isn't part of this handoff.
 - **Below 1100px:** the scene is hidden and the wrapper is unstyled. Mobile is unchanged.
 
-### 2.8 Partners ("Trusted by industry leaders", dark section)
+### 2.9 Partners ("Trusted by industry leaders", dark section)
 In each partner story, the **category pill** has moved:
 - **Before:** it floated over the picture.
 - **Now:** it sits in the text column directly above the story title. This applies to all six pills: Tokenized stocks, Wallet, Vault curator, Asset issuer ×2, Mobile.
@@ -176,7 +192,7 @@ In each partner story, the **category pill** has moved:
 - **Gotcha:** the pill's colour comes from `--l-landpartners-tone`, which was set on the picture panel. In the text column it has to be set again, to `#fff`.
 - **Screen readers:** the pill now sits outside the `aria-hidden` picture panel, so it's read out.
 
-### 2.9 Track record
+### 2.10 Track record
 **Fit one screen (desktop, over 1100px)**
 - The intro paragraph, the big number and the stat tabs now fit in one screen height, leaving room for the nav. The "Audited by" row below doesn't need to fit.
 - The big-number row had a fixed minimum height (300–460px), which left a tall empty band. It now shrinks with the screen height:
@@ -200,7 +216,7 @@ In each partner story, the **category pill** has moved:
   4+ years live in production, and a battle-tested technology stack.
   ```
 
-### 2.10 Sign for Alpha
+### 2.11 Sign for Alpha
 **Title:** 72px from 900px up. On tablets and phones it stays at the 44px title size.
 
 ---

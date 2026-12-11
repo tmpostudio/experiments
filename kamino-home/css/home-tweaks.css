@@ -187,13 +187,18 @@
 .l-darkfall__floor { top: calc(var(--fold) * 100% - 4px); bottom: 0; background: #000; }
 
 /* Kamino ONE overlaps the bottom of the band (which is black by then). Its top is see-through and turns solid
-   black over the overlap, so it can never show an edge. On-ink colours come from .l-on-ink/.dark in the markup. */
+   black over the overlap, so it can never show an edge. On-ink colours come from .l-on-ink/.dark in the markup.
+   Overlap and fade are separate: Kamino ONE slides up over the bottom 38.5% of the band (720px at 1440x900;
+   was 35vh = 315px), so its title arrives while the gradient is still on screen instead of after a long
+   stretch of plain black. Tied to the band's height (max(130vw, 125vh), as on .l-darkfall) so the title lands
+   on the same dark part of the gradient at every screen size. The 35vh fade keeps the join soft. */
 .l-one-dark {
-  --darkfall-overlap: 35vh;
+  --darkfall-overlap: calc(max(130vw, 125vh) * .385);
+  --darkfall-fade: 35vh;
   position: relative;
   z-index: 1;
   margin-top: calc(-1 * var(--darkfall-overlap));
-  background: linear-gradient(to bottom, #0000 0, #000 var(--darkfall-overlap));
+  background: linear-gradient(to bottom, #0000 0, #000 var(--darkfall-fade));
   color: var(--l-fg);
 }
 .l-one-dark .l-pkhead__title,
@@ -280,9 +285,9 @@ html.lenis { scroll-behavior: auto !important; }
 /* Title on the left margin, one line */
 .l-numbers__head { display: block; }
 .l-numbers__head .l-pkhead__title { max-width: none; }
-/* More room around the stats so they read as their own section: 1.5x the section gap above,
-   an extra half gap below (216px above the title, ~240px below the cards at desktop) */
-.l-numbers { padding-top: calc(var(--l-hub-gap) * 1.5); padding-bottom: calc(var(--l-hub-gap) * .5); }
+/* More room around the stats so they read as their own section: 2x the section gap above,
+   an extra full gap below (288px above the title, ~310px from the cards to the next title at desktop) */
+.l-numbers { padding-top: calc(var(--l-hub-gap) * 2); padding-bottom: var(--l-hub-gap); }
 
 /* Cards as an auto slider (stat-marquee.js): one card rests on the left margin under the title and
    grows 8%, holds 2.5s, eases to the next. Full bleed; the extra rows are JS copies of the first (aria-hidden) so there are always
@@ -327,6 +332,7 @@ html.lenis { scroll-behavior: auto !important; }
   flex-direction: column;
   justify-content: space-between;
   padding: 20px 21px;
+  /* river blue #bcdeec, as in Figma (tried #c6f4ff, #bcecf8 and pebble #e2edf2 via stat-card-light.svg) */
   background: url("../assets/home/stat-card.svg") 0 0 / 100% 100% no-repeat;
   color: #000;
 }
@@ -400,3 +406,14 @@ html.lenis { scroll-behavior: auto !important; }
   font-size: 10px;
   line-height: 10px;
 }
+
+/* Stat card figures are regular weight (an exception to the over-32px-is-medium rule) */
+.l-statcards .l-hubstats__figure,
+.l-statcards .l-hubstats__figure * { font-weight: 400 !important; }
+
+/* Partner statement title: the grey part runs on from the black (not on its own line), and the whole
+   title is balanced, giving three even lines at desktop:
+   "You don't need to build / from scratch to bring / your business onchain."
+   (as a separate line it broke 2 short black lines + 1 long grey line) */
+#partner-title { text-wrap: balance; }
+#partner-title .l-pkhead__grey { display: inline; }
