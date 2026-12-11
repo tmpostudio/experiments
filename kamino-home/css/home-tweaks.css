@@ -143,6 +143,13 @@
 .l-cstack__head--split .l-pkhead__tagline { margin: 0; max-width: 28em; }
 .l-cstack__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .l-cstack__foot:empty { margin-bottom: 0; }
+/* 2-column heads: one gap to the content below (was 32px on the stacks, 64px on Partner and ONE) */
+:root { --split-gap: 72px; } /* 72 = the site's smallest section gap (--l-hub-gap) and spacing 18 */
+@media (width <= 720px) { :root { --split-gap: 44px; } } /* the hub's phone head gap */
+.l-cstack { --cstack-gap: var(--split-gap); }
+.l-stmt + .l-infra { padding-top: var(--split-gap); }
+.l-one__head + .l-one__window .l-one__stage { margin-top: var(--split-gap); }
+.l-iycomm__head + .l-iycomm__card { margin-top: var(--split-gap); }
 @media (width <= 899px) {
   .l-cstack__head--split { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
   .l-cstack__actions { margin-top: 24px; }
@@ -232,3 +239,164 @@ html.lenis { scroll-behavior: auto !important; }
 .l-recstage .l-recart { transition: scale .9s cubic-bezier(.22, 1, .36, 1); }
 .l-recstage[data-art-out] .l-recstage__art { opacity: 0; transition: opacity .28s cubic-bezier(.4, 0, 1, 1); }
 .l-recstage[data-art-out] .l-recart { scale: .94; transition: scale .28s cubic-bezier(.4, 0, 1, 1); }
+
+/* Kamino ONE uses the split head too (title left; paragraph and two buttons right). On phones its two buttons
+   stack full width, as they did before, rather than wrapping to a ragged pair */
+@media (width <= 899px) {
+  .l-one__head .l-cstack__actions { flex-direction: column; }
+  .l-one__head .l-cstack__actions > a { width: 100%; }
+}
+
+/* Big type is medium weight: js/home/big-type.js marks text over 32px */
+[data-big-type] { font-weight: 500 !important; }
+
+/* Titles are medium at every width. Size alone can't tell them apart: section titles are 42px on
+   desktop but 30px on phones, while card titles are 32px on desktop and 24px on phones. So the
+   page title and every section title (h1/h2, plus the contact question) are medium by role; the
+   size rule above still covers big numbers. The MD Thermochrome mark keeps its own weight. */
+:is(h1, h2):not(.sr-only),
+:is(h1, h2):not(.sr-only) :not(.l-sign__mark),
+.l-contact__q { font-weight: 500; }
+
+/* Split-title grey: a bit lighter on white (#737373 -> #8a8a8a, 3.5:1, fine for large type).
+   Dark sections keep their own grey. */
+.l-pkhead__grey { color: #8a8a8a; }
+:where(.dark) .l-pkhead__grey { color: var(--l-fg-3); }
+
+/* Title sizes: never smaller than 44px. Was 38px (hero) and 30px (section titles) on phones.
+   Hero still grows to 52px on wide screens; section titles are now 44px at every width
+   (they reached 44px only from ~1520px wide before; 41.76px at 1440). */
+:root {
+  --l-display-size: clamp(44px, 3.6vw, 52px);
+  --l-title-size: 44px;
+}
+
+/* Commodity card: the dark fade over the ship video at 40% */
+.l-iycomm__fade { opacity: .4; }
+
+/* ---------- Kamino in numbers: stat cards (Figma 5585:124633) ----------
+   Light blue card with punched-through dots (assets/home/stat-card.svg, 329x217), mono label top-left,
+   big figure bottom-left, looping in a marquee. */
+/* Title on the left margin, one line */
+.l-numbers__head { display: block; }
+.l-numbers__head .l-pkhead__title { max-width: none; }
+/* More room around the stats so they read as their own section: 1.5x the section gap above,
+   an extra half gap below (216px above the title, ~240px below the cards at desktop) */
+.l-numbers { padding-top: calc(var(--l-hub-gap) * 1.5); padding-bottom: calc(var(--l-hub-gap) * .5); }
+
+/* Cards as an auto slider (stat-marquee.js): one card rests on the left margin under the title and
+   grows 8%, holds 2.5s, eases to the next. Full bleed; the extra rows are JS copies of the first (aria-hidden) so there are always
+   cards either side, and the slider loops by jumping back one row. .is-on appears once JS has run. */
+.l-statmarq {
+  /* room above and below for the active card's 8% zoom and its shadow, taken out of the gaps so the cards don't move */
+  margin-top: calc(var(--split-gap) - 24px);
+  margin-bottom: -40px;
+  padding-block: 24px 40px;
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+}
+.l-statmarq__track { display: flex; width: max-content; will-change: transform; }
+.l-statcards {
+  display: flex;
+  gap: 40px; /* wider than the grid gap: the active card grows ~13px into it on each side */
+  margin: 0;
+  padding-inline: 20px;
+}
+/* The resting card grows 8% from its centre as it settles, so the gaps either side shrink evenly
+   (its edges reach ~13px past where they rest, incl. past the left margin), and lifts with a soft
+   drop shadow that follows the card's shape and holes. The one leaving settles back straight away.
+   .is-instant skips the animation when the slider loops back a row. */
+.l-statcards .l-hubstats__stat {
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 0 #0000);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1), filter .3s cubic-bezier(.4, 0, .2, 1);
+}
+.l-statcards .l-hubstats__stat.is-active {
+  transform: scale(1.08);
+  filter: drop-shadow(0 10px 14px #0000001a);
+  transition: transform .55s cubic-bezier(.2, .7, .2, 1) .3s, filter .55s cubic-bezier(.2, .7, .2, 1) .3s;
+}
+.l-statcards .l-hubstats__stat.is-instant { transition: none; }
+.l-statmarq:not(.is-on) .l-statcards { padding-inline: max(var(--l-pad), calc(50vw - var(--l-hub-col, 1200px) / 2)); }
+.l-statcards .l-hubstats__stat {
+  container-type: inline-size;
+  flex: none;
+  width: min(329px, 78vw);
+  aspect-ratio: 329.369 / 216.661;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 21px;
+  background: url("../assets/home/stat-card.svg") 0 0 / 100% 100% no-repeat;
+  color: #000;
+}
+.l-statcards .l-hubstats__label { margin: 0; color: #000; max-width: 20ch; }
+.l-statcards .l-hubstats__figure {
+  margin: 0 0 -.06em;
+  font-size: min(64px, 22.27cqw); /* 64px on the 329px design card, scaled with the card */
+  letter-spacing: -.03em;
+  line-height: 1;
+  color: #000;
+}
+
+/* ---------- Kamino ONE window: scene + note and figures in one dark gradient panel (desktop, >=1100px) ----------
+   .l-one__window wraps the scene (.l-one__wide), the phone list and the closing strip. On desktop it
+   carries the brand dark angle gradient (canvas) and the corners, and the closing strip sits inside it under the
+   three UI panels, in white text. Below 1100px the scene is hidden and the wrapper does nothing. */
+@media (width >= 1100px) {
+  .l-one__window {
+    margin-top: var(--split-gap);
+    border-radius: var(--l-radius-xl);
+    /* the brand "dark angle" background is drawn into a canvas by one-window-bg.js (the
+       kamino-backgrounds engine, black swapped for #141518); this flat grey shows until it's drawn */
+    position: relative;
+    isolation: isolate;
+    background: #141518;
+    box-shadow: inset 0 0 0 1px #ffffff1f; /* hairline so the black corner still reads on the black section */
+    color: var(--l-fg);
+    overflow: hidden;
+  }
+  .l-one__head + .l-one__window .l-one__stage { margin-top: 0; }
+  .l-one__bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; }
+  .l-one__window .l-solplate__frame { border-radius: 0; background: none; }
+  .l-one__window .l-solplate__ground { background: none; }
+  .l-one__window .l-one__close {
+    margin: 0 48px;
+    padding: 32px 0 44px;
+    border-top: 1px solid var(--l-line);
+  }
+}
+
+/* ---------- Track record fits one screen (desktop) ----------
+   The big-number row had a fixed minimum height (300-460px) with the number sitting at its bottom,
+   which left a tall empty band between the intro paragraph and the number. That row now shrinks
+   with the screen height so paragraph, number and stat tabs fit in one screen (with room for the
+   nav); the "Audited by" row below doesn't need to fit. ~515px = paragraph + gaps + tabs + nav room. */
+@media (width > 1100px) {
+  .l-record .l-recstage__over {
+    grid-template-rows: minmax(clamp(210px, calc(100svh - 515px), clamp(300px, 30vw, 460px)), auto) auto;
+  }
+}
+
+/* Sign for Alpha title: 72px on desktop (no 72 in the type scale; it's step 18 of the 4px grid),
+   stays at the 44px title size on tablets and phones */
+@media (width >= 900px) {
+  .l-sign__title { font-size: 72px; }
+}
+
+/* Kamino ONE title: just the name, in capitals, 64px on desktop (44px title size below 900px) */
+.l-one__title { text-transform: uppercase; }
+@media (width >= 900px) {
+  .l-one__title { font-size: 64px; }
+}
+
+/* Partner stories: the category pill sits in the copy column above the story title (moved out of
+   the art panel in home.html), in the normal flow, with 10px type */
+.l-hubpartners__copy .l-landpartners__chip {
+  --l-landpartners-tone: #fff; /* set on the art panel before; the copy column doesn't have it */
+  position: static;
+  align-self: flex-start;
+  margin-bottom: 16px;
+  font-size: 10px;
+  line-height: 10px;
+}

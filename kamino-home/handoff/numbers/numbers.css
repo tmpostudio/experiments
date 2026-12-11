@@ -1,0 +1,67 @@
+/* ---------- Kamino in numbers: stat cards (Figma 5585:124633) ----------
+   Light blue card with punched-through dots (stat-card.svg, 329x217), mono label top-left,
+   big figure bottom-left, in an auto slider (stat-slider.js).
+   Relies on the site's own tokens: --split-gap (72px desktop / 44px phones, see HANDOFF.md),
+   --l-hub-gap, --l-pad, --l-hub-col, --l-hub-grid. */
+/* Title on the left margin, one line */
+.l-numbers__head { display: block; }
+.l-numbers__head .l-pkhead__title { max-width: none; }
+/* More room around the stats so they read as their own section: 1.5x the section gap above,
+   an extra half gap below (216px above the title, ~240px below the cards at desktop) */
+.l-numbers { padding-top: calc(var(--l-hub-gap) * 1.5); padding-bottom: calc(var(--l-hub-gap) * .5); }
+
+/* Cards as an auto slider (stat-marquee.js): one card rests on the left margin under the title and
+   grows 8%, holds 2.5s, eases to the next. Full bleed; the extra rows are JS copies of the first (aria-hidden) so there are always
+   cards either side, and the slider loops by jumping back one row. .is-on appears once JS has run. */
+.l-statmarq {
+  /* room above and below for the active card's 8% zoom and its shadow, taken out of the gaps so the cards don't move */
+  margin-top: calc(var(--split-gap) - 24px);
+  margin-bottom: -40px;
+  padding-block: 24px 40px;
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+}
+.l-statmarq__track { display: flex; width: max-content; will-change: transform; }
+.l-statcards {
+  display: flex;
+  gap: 40px; /* wider than the grid gap: the active card grows ~13px into it on each side */
+  margin: 0;
+  padding-inline: 20px;
+}
+/* The resting card grows 8% from its centre as it settles, so the gaps either side shrink evenly
+   (its edges reach ~13px past where they rest, incl. past the left margin), and lifts with a soft
+   drop shadow that follows the card's shape and holes. The one leaving settles back straight away.
+   .is-instant skips the animation when the slider loops back a row. */
+.l-statcards .l-hubstats__stat {
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 0 #0000);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1), filter .3s cubic-bezier(.4, 0, .2, 1);
+}
+.l-statcards .l-hubstats__stat.is-active {
+  transform: scale(1.08);
+  filter: drop-shadow(0 10px 14px #0000001a);
+  transition: transform .55s cubic-bezier(.2, .7, .2, 1) .3s, filter .55s cubic-bezier(.2, .7, .2, 1) .3s;
+}
+.l-statcards .l-hubstats__stat.is-instant { transition: none; }
+.l-statmarq:not(.is-on) .l-statcards { padding-inline: max(var(--l-pad), calc(50vw - var(--l-hub-col, 1200px) / 2)); }
+.l-statcards .l-hubstats__stat {
+  container-type: inline-size;
+  flex: none;
+  width: min(329px, 78vw);
+  aspect-ratio: 329.369 / 216.661;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 21px;
+  background: url("stat-card.svg") 0 0 / 100% 100% no-repeat; /* point this at wherever stat-card.svg lives */
+  color: #000;
+}
+.l-statcards .l-hubstats__label { margin: 0; color: #000; max-width: 20ch; }
+.l-statcards .l-hubstats__figure {
+  margin: 0 0 -.06em;
+  font-size: min(64px, 22.27cqw); /* 64px on the 329px design card, scaled with the card */
+  letter-spacing: -.03em;
+  line-height: 1;
+  color: #000;
+}
+
